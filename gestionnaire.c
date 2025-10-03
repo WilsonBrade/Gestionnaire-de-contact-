@@ -12,19 +12,25 @@ typedef struct Contact
 }Contact;
 
 
+void print_all_contact();
+void sauvegarder(); 
 int add_contact(Contact *c); 
 int search(char *nom); 
-void print_all_contact();
 int delete_contact(char *nom);
+Contact *charger(); 
 
 
-Contact *contacts = NULL;
 int nb_contact = 0 ;  
+Contact *contacts = NULL; 
+
+
+
 
 int main() {
     char option = '0';
     Contact temp_contact;
 
+    contacts = charger();
     while (option != '5')
     {
         printf("\nMenu:\n");
@@ -96,6 +102,7 @@ int main() {
         }
         case '5':
             printf("Au revoir !\n");
+            sauvegarder(); 
             break;
         default:
             printf("Option invalide\n");
@@ -173,4 +180,32 @@ int delete_contact(char *nom)
     return 1; 
 }
 
+
+Contact *charger()
+{
+    FILE *file = fopen("contact.dat","rb"); 
+
+    if(!file) return NULL; 
+    Contact buffer; 
+
+    while(fread(&buffer, sizeof(Contact), 1, file)==1)
+    {
+        contacts = realloc(contacts, (nb_contact + 1)* sizeof(Contact)); 
+        contacts[nb_contact ++] = buffer; 
+    }
+
+    fclose(file); 
+    return contacts; 
+}
+
+void sauvegarder()
+{
+    FILE *file = fopen("contact.dat", "wb"); 
+
+    for (int i = 0; i < nb_contact; i++)
+    {
+        fwrite(&contacts[i], sizeof(Contact), 1, file); 
+    }
+    fclose(file); 
+}
 
